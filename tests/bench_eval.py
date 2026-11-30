@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 """
-Short MARS fit benchmark for allocation/perf profiling.
+Short MARS fit benchmark for allocation and perf profiling.
 
-Default parameters target ~10s on this box and exercise eval() over
-many columns × many threads, which is the regime where glibc arena
-churn shows up as state-D threads in mmap/munmap.
+The default parameters take ~10 s on this box. They exercise eval() over many
+columns and many threads. In that regime, glibc arena churn shows up as
+threads in state D inside mmap/munmap.
 
 Typical wrappers
 ----------------
-    # 1. baseline wall time + peak RSS
+    # 1. baseline wall time and peak RSS
     python tests/bench_eval.py
 
-    # 2. confirm arena theory: collapse to one arena
+    # 2. test the arena theory: collapse to one arena
     MALLOC_ARENA_MAX=1 python tests/bench_eval.py
 
-    # 3. jemalloc comparison
+    # 3. compare with jemalloc
     LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2 \
         python tests/bench_eval.py
 
     # 4. attribute mmap calls to C++ stacks
     sudo perf record -e syscalls:sys_enter_mmap -g \
-        -p $(pgrep -f bench_eval.py)  # in another shell while it runs
+        -p $(pgrep -f bench_eval.py)  # in another shell, while it runs
 
-    # 5. per-callsite allocation tally
+    # 5. tally the allocations per call site
     heaptrack python tests/bench_eval.py
 """
 
@@ -64,14 +64,14 @@ def main():
     ap.add_argument("--threads", type=int, default=-1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--warmup", action="store_true",
-                    help="run a tiny fit first to JIT numba / warm allocators")
+                    help="run a tiny fit first to warm the allocators")
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--linear-only", action="store_true",
                     help="pass linear_only=True to mars.fit (production regime)")
     ap.add_argument("--cuda", action="store_true",
-                    help="run the forward-pass orthonormalize on the GPU "
-                         "(requires a CUDA build; set MARS_CUDA_BLOCK_GB / "
-                         "MARS_CUDA_VERBOSE to tune/inspect)")
+                    help="run the forward pass on the GPU (needs a CUDA "
+                         "build). MARS_CUDA_BLOCK_GB tunes it, and "
+                         "MARS_CUDA_VERBOSE shows what it does")
     args = ap.parse_args()
     # fmt: on
 

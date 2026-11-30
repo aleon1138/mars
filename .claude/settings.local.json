@@ -1,0 +1,15 @@
+{
+	"sandbox": {
+	  "excludedCommands": [
+	    "conda run -n work make cuda",
+	    "conda run -n work make test",
+	    "nvidia-smi -L"
+	  ]
+	},
+	"permissions": {
+	  "ask": [
+	    "Bash(conda run -n work make cuda)",
+	    "Bash(conda run -n work make test)"
+	  ]
+	}
+}

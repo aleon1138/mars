@@ -1,22 +1,25 @@
-# Thin wrapper around CMake (the real build driver is CMakeLists.txt).
+# Thin wrapper around CMake. CMakeLists.txt is the real build driver.
 #
-#   make                 build; drops marslib*.so at the source root. The GPU
-#                        kernels are built in when nvcc and an NVIDIA GPU are
-#                        both detected (USE_CUDA=AUTO), CPU-only otherwise
-#   NOCUDA=1 make        CPU-only build, no probing
-#   make cuda            GPU build, required (configure error without nvcc)
-#   make test            build, then run the C++ unit tests (+ CUDA tests if
-#                        built), then pytest
-#   make configure-cuda  reconfigure with the GPU kernels required (no build)
-#   make format          astyle all .h/.cc
-#   make clean           remove build/ and the built .so
+#   make                 Build, and put marslib*.so at the source root. The
+#                        GPU kernels are built in when nvcc and an NVIDIA GPU
+#                        are both detected (USE_CUDA=AUTO). Otherwise the
+#                        build is CPU-only.
+#   NOCUDA=1 make        CPU-only build, with no probe.
+#   make cuda            GPU build. The GPU kernels are required, and the
+#                        configure fails without nvcc.
+#   make test            Build, then run the C++ unit tests (and the CUDA
+#                        tests if built), then pytest.
+#   make configure-cuda  Reconfigure with the GPU kernels required. No build.
+#   make format          Run astyle on all .h/.cc files.
+#   make clean           Remove build/ and the built .so.
 #
-# The CUDA decision is made at configure time and cached in build/, so run
-# `make clean` before switching between a CPU-only and a GPU build. A wheel
-# makes the same AUTO decision: `pip install .`, with `NOCUDA=1 pip install .`
-# and `pip install . -C cmake.define.USE_CUDA=ON` to force it (see README.md).
+# The configure step makes the CUDA decision and caches it in build/. So run
+# `make clean` before you switch between a CPU-only and a GPU build. A wheel
+# makes the same AUTO decision with `pip install .`. To force the decision,
+# use `NOCUDA=1 pip install .` or `pip install . -C cmake.define.USE_CUDA=ON`
+# (see README.md).
 #
-# For memchecks, configure by hand with:
+# For memchecks, configure by hand:
 #   cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug \
 #         -DCMAKE_CXX_FLAGS="-O0 -g -fsanitize=address"
 
@@ -36,17 +39,17 @@ $(BUILD_DIR)/CMakeCache.txt:
 cuda: configure-cuda
 	cmake --build $(BUILD_DIR) --parallel
 
-# Required CUDA build (drops the GPU kernels into marslib.so + builds
-# test_cuda; a configure error if nvcc is missing). Only *reconfigures* --
-# `make cuda` (or a follow-up `make`) does the build. Reuses the existing build
-# dir, so run `make clean` first to switch a CPU build over (and again to switch
-# back to CPU-only).
+# Required CUDA build: the GPU kernels go into marslib.so, and test_cuda gets
+# built. The configure fails if nvcc is missing. This target only
+# *reconfigures*. `make cuda` (or a later `make`) does the build. The target
+# reuses the existing build dir. So run `make clean` first to switch a CPU
+# build over, and again to switch back to CPU-only.
 configure-cuda:
 	cmake -S . -B $(BUILD_DIR) -DBUILD_TESTING=ON -DUSE_CUDA=ON
 
-# test_cuda only exists in a CUDA configure (auto-detected, or `make cuda`);
-# run it when it's there. The binary itself GTEST_SKIPs every case if no GPU
-# is visible.
+# test_cuda exists only in a CUDA configure (auto-detected, or `make cuda`).
+# Run it when it is there. If no GPU is visible, the binary skips every case
+# with GTEST_SKIP.
 test: all
 	$(BUILD_DIR)/unittest
 	@if [ -x $(BUILD_DIR)/test_cuda ]; then \

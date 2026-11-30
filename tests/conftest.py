@@ -1,10 +1,11 @@
-"""Fail fast if the tests are not exercising this checkout.
+"""Fail fast if the tests do not exercise this checkout.
 
-pyproject.toml's `pythonpath = ["."]` puts the repo root first on sys.path, so
-`mars` and `marslib` should resolve here. The one case that still slips through
-silently is a missing local marslib*.so (fresh clone, after `make clean`): the
-local mars.py imports fine and its `import marslib` falls back to a
-site-packages copy. Catch both modules explicitly.
+The setting `pythonpath = ["."]` in pyproject.toml puts the repo root first on
+sys.path, so `mars` and `marslib` should resolve here. One case still slips
+through without a warning: the local marslib*.so is missing (a fresh clone, or
+after `make clean`). Then the local mars.py imports fine, and its
+`import marslib` falls back to a site-packages copy. So check both modules
+explicitly.
 """
 
 import os

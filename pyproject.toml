@@ -17,32 +17,33 @@ license         = "MIT"
 [project.urls]
 Source = "https://github.com/aleon1138/mars"
 
-# This replaces the old setup.py: scikit-build-core drives CMake (CMakeLists.txt
-# is the source of truth for the build) and installs mars.py + marslib.so into
-# the wheel.
+# This file replaces the old setup.py. scikit-build-core drives CMake, and
+# CMakeLists.txt is the source of truth for the build. The wheel gets mars.py
+# and marslib.so.
 #
-# CUDA is auto-detected (CMake's USE_CUDA=AUTO): `pip install .` builds the GPU
-# kernels into the wheel when a CUDA compiler (nvcc) and an NVIDIA GPU are both
-# found, and a CPU-only library otherwise. To override:
+# CUDA is auto-detected (CMake's USE_CUDA=AUTO). `pip install .` builds the
+# GPU kernels into the wheel when it finds both a CUDA compiler (nvcc) and an
+# NVIDIA GPU. Otherwise it builds a CPU-only library. To override:
 #
 #   NOCUDA=1 pip install .                       # CPU-only, skip the probe
 #   pip install . -C cmake.define.USE_CUDA=ON    # GPU required (fails without nvcc)
 #
-# Pin a single GPU target by also passing
+# To pin a single GPU target, also pass
 #   -C cmake.define.CMAKE_CUDA_ARCHITECTURES=<arch>
-# (default: 7.5 and 12.0, trimmed to what the installed nvcc can emit). Add -v
-# to pip to see the `CUDA:` configure line that reports the decision. See
-# README.md and the Makefile for dev builds.
+# The default is 7.5 and 12.0, trimmed to what the installed nvcc can emit.
+# Add -v to pip to see the `CUDA:` configure line that reports the decision.
+# For dev builds, see README.md and the Makefile.
 [tool.scikit-build]
 minimum-version = "0.10"
 cmake.version   = ">=3.18"
 build.verbose   = true
-wheel.packages  = []   # no packages — mars.py and marslib are installed via CMake
+wheel.packages  = []   # no packages: CMake installs mars.py and marslib
 
 [tool.pytest.ini_options]
-# Put this checkout at the head of sys.path so the tests import the local
-# mars.py + marslib*.so, not a `pip install .` copy in site-packages. Relative
-# to this file, so it holds for bare `pytest`, `python3 -m pytest`, and any cwd.
-# tests/conftest.py fails the run if either module still resolves elsewhere.
+# Put this checkout at the head of sys.path. The tests then import the local
+# mars.py and marslib*.so, not a `pip install .` copy in site-packages. The
+# path is relative to this file, so it holds for bare `pytest`, for
+# `python3 -m pytest` and for any cwd. tests/conftest.py fails the run if
+# either module still resolves elsewhere.
 testpaths  = ["tests"]
 pythonpath = ["."]

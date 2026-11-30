@@ -2,17 +2,18 @@
 """
 A/B a whole fit(linear_only=True) with and without the T cache.
 
-The cache switch (MARS_LINEAR_CACHE_GB, read by the MarsAlgo constructor) is
-flipped between fits in this one process, alternating, after a small warm-up
-fit (CUDA context / cuBLAS init with --cuda). Prints wall times and whether
-the models match term for term. Inputs are offset (mean `--mu`, default 3),
-the regime where the DGKS retry fires on most candidates without the cache.
+The MarsAlgo constructor reads the cache switch, MARS_LINEAR_CACHE_GB. This
+script flips the switch between fits in one process, alternating, after a
+small warm-up fit. With --cuda, the warm-up also initializes the CUDA context
+and cuBLAS. The script prints the wall times and whether the models match term
+for term. The inputs are offset (mean `--mu`, default 3). In that regime the
+DGKS retry fires on most candidates when the cache is off.
 
     python tests/bench_linear.py --n 200000 --p 16 --max-terms 120
     MARS_CUDA_PROFILE=1 python tests/bench_linear.py --cuda --n 500000 --p 50 --max-terms 300
 
-Without the cache the GPU path uses the blocked-f32 T, so a GPU A/B may
-legitimately differ on near-tied terms (it has matched in practice).
+Without the cache, the GPU path uses the blocked-f32 T. So a GPU A/B may
+legitimately differ on near-tied terms. In practice the models have matched.
 """
 
 import argparse
